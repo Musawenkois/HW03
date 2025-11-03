@@ -1,0 +1,162 @@
+﻿@model HW03.Models.HomeViewModel
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <h2 class="text-center mb-4">BikeStores Dashboard</h2>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">@TempData["Message"]</div>
+    }
+
+    
+    <form method="get" action="@Url.Action("Index")" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Filter by Brand</label>
+            <select class="form-select" name="brandFilter">
+                @foreach (var b in ViewBag.Brands)
+                {
+                    <option value="@b" @(b == Model.SelectedBrand ? "selected" : "")>@b</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Filter by Category</label>
+            <select class="form-select" name="categoryFilter">
+                @foreach (var c in ViewBag.Categories)
+                {
+                    <option value="@c" @(c == Model.SelectedCategory ? "selected" : "")>@c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Apply</button>
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+
+
+    
+    <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#createStaffModal">Add Staff</button>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCustomerModal">Add Customer</button>
+    </div>
+
+    <div class="row">
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">Staff</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var s in Model.StaffList)
+                    {
+                        <li class="list-group-item">
+                            <strong>@s.first_name @s.last_name</strong><br />
+                            <small>@s.email | @s.phone | Store: @s.store_id</small>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">Customers</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var c in Model.CustomerList)
+                    {
+                        <li class="list-group-item">
+                            <strong>@c.first_name @c.last_name</strong><br />
+                            <small>@c.email | @c.phone | @c.city</small>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+
+
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">Products</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var p in Model.ProductList)
+                    {
+                        <li class="list-group-item">
+                            <strong>@p.product_name</strong><br />
+                            <small>@p.brand.brand_name | @p.category.category_name | @p.model_year</small><br />
+                            <span class="badge bg-success">R @p.list_price</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="createStaffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="@Url.Action("CreateStaff")">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" name="first_name" class="form-control mb-2" placeholder="First Name" required />
+                    <input type="text" name="last_name" class="form-control mb-2" placeholder="Last Name" required />
+                    <input type="email" name="email" class="form-control mb-2" placeholder="Email" required />
+                    <input type="text" name="phone" class="form-control mb-2" placeholder="Phone" required />
+
+                    
+                    <select name="store_id" class="form-select mb-2" required>
+                        <option value="">-- Select Store --</option>
+                        @foreach (var store in Model.StoreList)
+                        {
+                            <option value="@store.store_id">@store.store_name</option>
+                        }
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Create</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="modal fade" id="createCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="@Url.Action("CreateCustomer")">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" name="first_name" class="form-control mb-2" placeholder="First Name" required />
+                    <input type="text" name="last_name" class="form-control mb-2" placeholder="Last Name" required />
+                    <input type="email" name="email" class="form-control mb-2" placeholder="Email" required />
+                    <input type="text" name="phone" class="form-control mb-2" placeholder="Phone" required />
+                    <input type="text" name="city" class="form-control mb-2" placeholder="City" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

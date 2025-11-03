@@ -1,0 +1,506 @@
+﻿@model HW03.Models.MaintainViewModel
+@{
+    ViewBag.Title = "Maintain";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <h2 class="text-center mb-4">Maintain Records</h2>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">@TempData["Message"]</div>
+    }
+
+
+
+    <div class="row">
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    Staff
+                    <button class="btn btn-success btn-sm float-end" data-bs-toggle="modal" data-bs-target="#createStaffModal">Add</button>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var s in Model.StaffList)
+                    {
+                        <li class="list-group-item">
+                            <strong>@s.first_name @s.last_name</strong><br />
+                            <small>@s.email | @s.phone | Store: @s.store_id</small>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-primary editStaffBtn"
+                                        data-id="@s.staff_id"
+
+                                        data-first="@s.first_name"
+
+                                        data-last="@s.last_name"
+
+                                        data-email="@s.email"
+
+                                        data-phone="@s.phone"
+                                        data-store="@s.store_id"
+                                        data-bs-toggle="modal" data-bs-target="#editStaffModal">
+                                    Edit
+                                </button>
+                                <button class="btn btn-sm btn-danger deleteStaffBtn"
+                                        data-bs-toggle="modal"
+
+
+                                        data-bs-target="#deleteStaffModal"
+                                        data-staff-id="@s.staff_id"
+
+                                        data-staff-name="@s.first_name @s.last_name">
+                                    Delete
+                                </button>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        
+
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    Customers
+                    <button class="btn btn-success btn-sm float-end" data-bs-toggle="modal" data-bs-target="#createCustomerModal">Add</button>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var c in Model.CustomerList)
+                    {
+                        <li class="list-group-item">
+                            <strong>@c.first_name @c.last_name</strong><br />
+                            <small>@c.email | @c.phone | @c.city</small>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-primary editCustomerBtn"
+                                        data-id="@c.customer_id"
+
+                                        data-first="@c.first_name"
+                                        data-last="@c.last_name"
+                                        data-email="@c.email"
+
+
+                                        data-phone="@c.phone"
+                                        data-city="@c.city"
+                                        data-bs-toggle="modal" data-bs-target="#editCustomerModal">
+                                    Edit
+                                </button>
+                                <button class="btn btn-sm btn-danger deleteCustomerBtn"
+                                        data-bs-toggle="modal"
+
+
+                                        data-bs-target="#deleteCustomerModal"
+                                        data-customer-id="@c.customer_id"
+
+                                        data-customer-name="@c.first_name @c.last_name">
+                                    Delete
+                                </button>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    Products
+                    <button class="btn btn-success btn-sm float-end" data-bs-toggle="modal" data-bs-target="#createProductModal">Add</button>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var p in Model.ProductList)
+                    {
+                        <li class="list-group-item">
+                            <strong>@p.product_name</strong><br />
+                            <small>@p.brand.brand_name | @p.category.category_name | @p.model_year</small><br />
+
+
+                            <span class="badge bg-success">R @p.list_price</span>
+
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-primary editProductBtn"
+                                        data-id="@p.product_id"
+                                        data-name="@p.product_name"
+
+                                        data-brand="@p.brand_id"
+
+                                        data-category="@p.category_id"
+                                        data-year="@p.model_year"
+
+
+                                        data-price="@p.list_price"
+                                        data-bs-toggle="modal" data-bs-target="#editProductModal">
+                                    Edit
+                                </button>
+                                <button class="btn btn-sm btn-danger deleteProductBtn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteProductModal"
+                                        data-product-id="@p.product_id"
+                                        data-product-name="@p.product_name">
+                                    Delete
+                                </button>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="createStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateStaff", "Maintain", FormMethod.Post))
+            {
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input class="form-control mb-2" name="first_name" placeholder="First Name" required />
+
+                    <input class="form-control mb-2" name="last_name" placeholder="Last Name" required />
+
+                    <input class="form-control mb-2" name="email" placeholder="Email" required />
+
+                    <input class="form-control mb-2" name="phone" placeholder="Phone" required />
+                    <select class="form-select mb-2" name="store_id" required>
+                        <option value="">Select Store</option>
+                        @foreach (var store in Model.StoreList)
+                        {
+                            <option value="@store.store_id">@store.store_name</option>
+                        }
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Add</button>
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="createCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateCustomer", "Maintain", FormMethod.Post))
+            {
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input class="form-control mb-2" name="first_name" placeholder="First Name" required />
+                    <input class="form-control mb-2" name="last_name" placeholder="Last Name" required />
+                    <input class="form-control mb-2" name="email" placeholder="Email" required />
+                    <input class="form-control mb-2" name="phone" placeholder="Phone" required />
+                    <input class="form-control mb-2" name="city" placeholder="City" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Add</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="createProductModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateProduct", "Maintain", FormMethod.Post))
+            {
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input class="form-control mb-2" name="product_name" placeholder="Product Name" required />
+                    <select class="form-select mb-2" name="brand_id" required>
+                        <option value="">Select Brand</option>
+                        @foreach (var brand in Model.BrandList)
+                        {
+                            <option value="@brand.brand_id">@brand.brand_name</option>
+                        }
+                    </select>
+                    <select class="form-select mb-2" name="category_id" required>
+                        <option value="">Select Category</option>
+                        @foreach (var category in Model.CategoryList)
+                        {
+                            <option value="@category.category_id">@category.category_name</option>
+                        }
+                    </select>
+                    <input class="form-control mb-2" name="model_year" type="number" placeholder="Model Year" required />
+                    <input class="form-control mb-2" name="list_price" type="number" step="0.01" placeholder="List Price" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Add</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="editStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("UpdateStaff", "Maintain", FormMethod.Post))
+            {
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @Html.Hidden("staff_id", "", new { id = "editStaffId" })
+                    <input class="form-control mb-2" id="editFirstName" name="first_name" placeholder="First Name" required />
+
+                    <input class="form-control mb-2" id="editLastName" name="last_name" placeholder="Last Name" required />
+
+                    <input class="form-control mb-2" id="editEmail" name="email" placeholder="Email" required />
+
+                    <input class="form-control mb-2" id="editPhone" name="phone" placeholder="Phone" required />
+
+                    <select class="form-select mb-2" id="editStoreId" name="store_id" required>
+                        @foreach (var store in Model.StoreList)
+                        {
+                            <option value="@store.store_id">@store.store_name</option>
+                        }
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="editCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("UpdateCustomer", "Maintain", FormMethod.Post))
+            {
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @Html.Hidden("customer_id", "", new { id = "editCustomerId" })
+                    <input class="form-control mb-2" id="editCustomerFirst" name="first_name" placeholder="First Name" required />
+
+                    <input class="form-control mb-2" id="editCustomerLast" name="last_name" placeholder="Last Name" required />
+                    <input class="form-control mb-2" id="editCustomerEmail" name="email" placeholder="Email" required />
+
+
+                    <input class="form-control mb-2" id="editCustomerPhone" name="phone" placeholder="Phone" required />
+
+                    <input class="form-control mb-2" id="editCustomerCity" name="city" placeholder="City" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="editProductModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("UpdateProduct", "Maintain", FormMethod.Post))
+            {
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @Html.Hidden("product_id", "", new { id = "editProductId" })
+                    <input class="form-control mb-2" id="editProductName" name="product_name" placeholder="Product Name" required />
+                    <select class="form-select mb-2" id="editProductBrand" name="brand_id" required>
+                        @foreach (var brand in Model.BrandList)
+                        {
+                            <option value="@brand.brand_id">@brand.brand_name</option>
+                        }
+                    </select>
+                    <select class="form-select mb-2" id="editProductCategory" name="category_id" required>
+                        @foreach (var category in Model.CategoryList)
+                        {
+                            <option value="@category.category_id">@category.category_name</option>
+                        }
+                    </select>
+                    <select class="form-select mb-2" id="editProductYear" name="model_year" required>
+                        @for (int year = DateTime.Now.Year; year >= 2000; year--)
+                        {
+                            <option value="@year">@year</option>
+                        }
+                    </select>
+                    <input class="form-control mb-2" id="editProductPrice" name="list_price" placeholder="List Price" type="number" step="0.01" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="deleteStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("DeleteStaff", "Maintain", FormMethod.Post))
+            {
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Staff</h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    @Html.Hidden("id", "", new { id = "deleteStaffId" })
+                    <p>Are you sure you want to delete <strong id="deleteStaffName"></strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="deleteCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("DeleteCustomer", "Maintain", FormMethod.Post))
+            {
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @Html.Hidden("id", "", new { id = "deleteCustomerId" })
+                    <p>Are you sure you want to delete <strong id="deleteCustomerName"></strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="deleteProductModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("DeleteProduct", "Maintain", FormMethod.Post))
+            {
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @Html.Hidden("id", "", new { id = "deleteProductId" })
+                    <p>Are you sure you want to delete <strong id="deleteProductName"></strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script>
+        $(document).ready(function () {
+            
+            $('.editStaffBtn').click(function () {
+                $('#editStaffId').val($(this).data('id'));
+                $('#editFirstName').val($(this).data('first'));
+                $('#editLastName').val($(this).data('last'));
+                $('#editEmail').val($(this).data('email'));
+                $('#editPhone').val($(this).data('phone'));
+                $('#editStoreId').val($(this).data('store'));
+            });
+
+            
+            $('.editCustomerBtn').click(function () {
+                $('#editCustomerId').val($(this).data('id'));
+                $('#editCustomerFirst').val($(this).data('first'));
+                $('#editCustomerLast').val($(this).data('last'));
+                $('#editCustomerEmail').val($(this).data('email'));
+                $('#editCustomerPhone').val($(this).data('phone'));
+                $('#editCustomerCity').val($(this).data('city'));
+            });
+
+            
+            $('.editProductBtn').click(function () {
+                $('#editProductId').val($(this).data('id'));
+                $('#editProductName').val($(this).data('name'));
+                $('#editProductBrand').val($(this).data('brand'));
+                $('#editProductCategory').val($(this).data('category'));
+                $('#editProductYear').val($(this).data('year'));
+                $('#editProductPrice').val($(this).data('price'));
+            });
+
+            
+            $('#deleteStaffModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var staffId = button.data('staff-id');
+                var staffName = button.data('staff-name');
+                $(this).find('#deleteStaffId').val(staffId);
+                $(this).find('#deleteStaffName').text(staffName);
+            });
+
+            
+            $('#deleteCustomerModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var customerId = button.data('customer-id');
+                var customerName = button.data('customer-name');
+                $(this).find('#deleteCustomerId').val(customerId);
+                $(this).find('#deleteCustomerName').text(customerName);
+            });
+
+            
+            $('#deleteProductModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var productId = button.data('product-id');
+                var productName = button.data('product-name');
+                $(this).find('#deleteProductId').val(productId);
+                $(this).find('#deleteProductName').text(productName);
+            });
+        });
+    </script>
+}

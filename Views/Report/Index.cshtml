@@ -1,0 +1,136 @@
+﻿@model HW03.Models.ReportViewModel
+@{
+    ViewBag.Title = "Popular Products Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <h2 class="text-center mb-4">Popular Products Report</h2>
+
+    <p>Total Quantity Sold (All Products): @ViewBag.TotalQuantity</p>
+    <p>Products Found: @ViewBag.ProductCount</p>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h4>Top Products</h4>
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Product Name</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Quantity Sold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.TopProducts.Count; i++)
+                    {
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@Model.TopProducts[i].ProductName</td>
+                            <td>@Model.TopProducts[i].Brand</td>
+                            <td>@Model.TopProducts[i].Category</td>
+                            <td>@Model.TopProducts[i].QuantitySold</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-6">
+            <h4>Products Sold by Quantity</h4>
+            <canvas id="productChart" height="400"></canvas>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <input type="text" id="fileName" placeholder="Enter Filename" class="form-control mb-2" />
+        <div class="btn-group" role="group">
+            <button class="btn btn-primary" id="openPdf">Open PDF</button>
+            <button class="btn btn-secondary" id="printPdf">Print PDF</button>
+            <button class="btn btn-success" id="downloadPdf">Download PDF</button>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+    <script>
+        // Execute after page loads
+        window.onload = function () {
+            // Get product names and quantities from Model
+            var data = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+                Model.TopProducts.Select(p => new { name = p.ProductName, qty = p.QuantitySold })
+            ));
+
+            if (!data || data.length === 0) return;
+
+            var labels = data.map(d => d.name);
+            var quantities = data.map(d => d.qty);
+            var colors = labels.map(() => `rgba(${Math.floor(Math.random()*256)},${Math.floor(Math.random()*256)},${Math.floor(Math.random()*256)},0.7)`);
+
+            // Create Chart.js bar chart
+            var ctx = document.getElementById('productChart').getContext('2d');
+            var productChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Quantity Sold',
+                        data: quantities,
+                        backgroundColor: colors,
+                        borderColor: colors.map(c => c.replace('0.7','1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'Products Sold by Quantity' }
+                    },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Prepare PDF
+            function getPdfDef() {
+                var tableBody = [['#', 'Product Name', 'Brand', 'Category', 'Quantity Sold']];
+                @for (int i = 0; i < Model.TopProducts.Count; i++)
+                {
+                    <text>
+                    tableBody.push([@(i+1), '@Model.TopProducts[i].ProductName', '@Model.TopProducts[i].Brand', '@Model.TopProducts[i].Category', @Model.TopProducts[i].QuantitySold]);
+                    </text>
+                }
+
+                return {
+                    content: [
+                        { text: 'Popular Products Report', style: 'header' },
+                        { text: 'Generated on: ' + new Date().toLocaleString(), style: 'subheader' },
+                        { text: '\n' },
+                        { table: { headerRows: 1, widths: ['auto','*','*','*','auto'], body: tableBody } },
+                        { text: '\n' },
+                        { text: 'Products Sold by Quantity', style: 'subheader' },
+                        { image: productChart.toBase64Image(), width: 500, height: 300 }
+                    ],
+                    styles: {
+                        header: { fontSize: 18, bold: true, alignment: 'center' },
+                        subheader: { fontSize: 14, bold: true, margin: [0,10,0,5] }
+                    }
+                };
+            }
+
+            // PDF button events
+            document.getElementById('openPdf').onclick = function() { pdfMake.createPdf(getPdfDef()).open(); };
+            document.getElementById('printPdf').onclick = function() { pdfMake.createPdf(getPdfDef()).print(); };
+            document.getElementById('downloadPdf').onclick = function() {
+                var fileName = document.getElementById('fileName').value || 'PopularProductsReport';
+                pdfMake.createPdf(getPdfDef()).download(fileName + '.pdf');
+            };
+        };
+    </script>
+}
